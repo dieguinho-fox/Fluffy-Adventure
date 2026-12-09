@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://cjkx8eg7qdwhm" path="res://Scripts/GDScript/worldselection.gd" id="1_32s7f"]
 [ext_resource type="FontFile" uid="uid://bjw68y3gx2d3k" path="res://Fontes/RevMiniPixel.ttf" id="2_tx7ge"]
-[ext_resource type="Script" uid="uid://u36irusew3d0" path="res://Scripts/Lua/worldselectionativo.lua" id="3_tx7ge"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_7p0gx"]
 font = ExtResource("2_tx7ge")
@@ -176,9 +175,6 @@ theme_override_fonts/font = ExtResource("2_tx7ge")
 theme_override_font_sizes/font_size = 75
 text = "Mundo 4-0"
 flat = true
-
-[node name="Node" type="Node" parent="." unique_id=1599314809]
-script = ExtResource("3_tx7ge")
 
 [connection signal="pressed" from="quit" to="." method="_on_quit_pressed"]
 [connection signal="pressed" from="VBoxContainer/m1-0" to="." method="_on_m_10_pressed"]

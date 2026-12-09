@@ -39,7 +39,6 @@
 [ext_resource type="Texture2D" uid="uid://d4n0pd4h0o8hv" path="res://Interface/Tutoriais/Xbox Series/Xbox_X.png" id="29_ekcne"]
 [ext_resource type="Texture2D" uid="uid://bjcliavovwfry" path="res://Interface/Tutoriais/Xbox Series/Xbox_Y.png" id="30_j5eja"]
 [ext_resource type="Texture2D" uid="uid://cegfh8epxljva" path="res://Interface/Tutoriais/Xbox One/XboxOne_RB.png" id="30_vkk6e"]
-[ext_resource type="Script" uid="uid://dbg06041gcgsi" path="res://Scripts/Lua/tutorialfuncional.lua" id="32_0anv0"]
 [ext_resource type="Texture2D" uid="uid://dqvvuiyc2lhxt" path="res://Interface/Tutoriais/Xbox Series/Xbox_Series_D-pad_Up.png" id="35_l3lbi"]
 [ext_resource type="Texture2D" uid="uid://ct385ulsra3dv" path="res://Interface/Tutoriais/Xbox Series/Xbox_Right_Bumper.png" id="35_t5p4s"]
 
@@ -648,6 +647,3 @@ label_settings = SubResource("LabelSettings_86xn7")
 
 [node name="Node" type="Node" parent="." unique_id=372438819]
 script = ExtResource("21_vol5d")
-
-[node name="Print" type="Node" parent="." unique_id=560210486]
-script = ExtResource("32_0anv0")

@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dm5v7yitx6pb"]
 
 [ext_resource type="Texture2D" uid="uid://ccovodndo6bqy" path="res://Interface/Celular e Tablet/Controles/ui_buttons_arrow_left_NORMAL.png" id="1_2ltv7"]
+[ext_resource type="Script" uid="uid://humtcmudl176" path="res://Scripts/GDScript/mobile_controls.gd" id="1_lrsxq"]
 [ext_resource type="Texture2D" uid="uid://dy04coxs2ymg2" path="res://Interface/Celular e Tablet/Controles/ui_buttons_arrow_left_PRESSED.png" id="2_fe0ie"]
 [ext_resource type="Texture2D" uid="uid://ctngl4b8n8443" path="res://Interface/Celular e Tablet/Controles/ui_buttons_arrow_right_NORMAL.png" id="3_51n0o"]
 [ext_resource type="Texture2D" uid="uid://cumy4oggpvlkl" path="res://Interface/Celular e Tablet/Controles/ui_buttons_arrow_right_PRESSED.png" id="4_lrsxq"]
@@ -20,6 +21,7 @@ outline_color = Color(0, 0, 0, 1)
 
 [node name="mobile controls" type="CanvasLayer" unique_id=1044015296]
 layer = 9998
+script = ExtResource("1_lrsxq")
 
 [node name="ui_left" type="TouchScreenButton" parent="." unique_id=2140230329]
 position = Vector2(9.000001, 721.00006)

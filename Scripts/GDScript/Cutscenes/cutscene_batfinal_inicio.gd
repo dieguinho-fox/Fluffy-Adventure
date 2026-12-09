@@ -4,6 +4,13 @@ extends Node2D
 @onready var skipbtn = $skipbtn # ajuste o caminho se necessário
 
 func _ready() -> void:
+	var sistema = OS.get_name()
+
+	# Mostrar botão só no Android
+	if sistema == "Android":
+		skipbtn.visible = true
+	else:
+		skipbtn.visible = false
 
 	# Esconde o cursor enquanto estiver nessa cena
 	Input.set_mouse_mode(Input.MOUSE_MODE_HIDDEN)

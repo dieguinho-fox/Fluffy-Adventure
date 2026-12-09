@@ -342,3 +342,19 @@ func carregar_vidas() -> void:
 func zerar_vidas() -> void:
 	if FileAccess.file_exists(SAVE_PATH):
 		DirAccess.remove_absolute(SAVE_PATH)
+		
+
+func pode_pausar() -> bool:
+	# Não permite pausar durante a morte.
+	if is_dead:
+		return false
+
+	# Não permite pausar durante a utilização de portas.
+	if using_door:
+		return false
+
+	# Não permite pausar durante a queda.
+	if not is_on_floor() and velocity.y > 0.0:
+		return false
+
+	return true

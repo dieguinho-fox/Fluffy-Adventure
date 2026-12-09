@@ -1,3 +1,4 @@
+
 extends CharacterBody2D
 
 const SPEED = 300.0
@@ -28,7 +29,7 @@ const AFTERIMAGE_ALPHA := 1.0
 # ===============================
 # TIMER
 # ===============================
-const LIMITE_TEMPO := 599 # segundos
+const LIMITE_TEMPO := 599
 
 var tempo := 0
 
@@ -46,9 +47,9 @@ var is_dashing := false
 var dash_timer := 0.0
 var dash_cooldown_timer := 0.0
 var dash_direction := 1.0
+
 var can_use_door := false
 var current_door = null
-
 var using_door := false
 
 var is_dead := false
@@ -75,6 +76,9 @@ var afterimage_timer := 0.0
 
 
 func _ready() -> void:
+	# Registra o jogador para o menu de pausa encontrá-lo.
+	add_to_group("player")
+
 	$HUD/control/container/coins_container/coins_label.text = tr("Moedas")
 	$HUD/control/container/score_container/score_label.text = tr("Pontos")
 	$HUD/control/container/timer_container/timer_label.text = tr("Tempo")
@@ -88,10 +92,36 @@ func _ready() -> void:
 	atualizar_hud()
 
 	game_timer.timeout.connect(_on_game_timer_timeout)
-
 	game_timer.start()
 
 
+# ===============================
+# CONTROLE DA PAUSA
+# ===============================
+
+func pode_pausar() -> bool:
+	# Não permite pausar durante a morte.
+	if is_dead:
+		return false
+
+	# Não permite pausar enquanto o dash estiver ativo.
+	if is_dashing or dash_timer > 0.0:
+		return false
+
+	# Não permite pausar durante a utilização de portas.
+	if using_door:
+		return false
+
+	# Não permite pausar durante a queda.
+	if not is_on_floor() and velocity.y > 0.0:
+		return false
+
+	return true
+
+
+# ===============================
+# SISTEMA DE PORTAS
+# ===============================
 func usar_porta() -> void:
 	if current_door == null:
 		return
@@ -135,6 +165,9 @@ func teleportar_porta() -> void:
 			break
 
 
+# ===============================
+# FÍSICA E MOVIMENTAÇÃO
+# ===============================
 func _physics_process(delta: float) -> void:
 
 	# ===============================
@@ -207,7 +240,9 @@ func _physics_process(delta: float) -> void:
 
 		return
 
-	# Gravidade
+	# ===============================
+	# GRAVIDADE
+	# ===============================
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 
@@ -231,7 +266,9 @@ func _physics_process(delta: float) -> void:
 			FRICTION * delta
 		)
 
-	# Pulo
+	# ===============================
+	# PULO
+	# ===============================
 	if Input.is_action_just_pressed("ui_accept") and is_on_floor() and can_jump:
 		can_jump = false
 		velocity.y = JUMP_VELOCITY
@@ -246,7 +283,7 @@ func _physics_process(delta: float) -> void:
 		# Jump/Falling sempre na velocidade normal
 		animation.speed_scale = 1.0
 
-		if velocity.y < 0:
+		if velocity.y < 0.0:
 			animation.play("jump")
 		else:
 			animation.play("falling")
@@ -285,6 +322,9 @@ func _physics_process(delta: float) -> void:
 				animation.play("wait")
 
 
+# ===============================
+# SISTEMA DE DASH
+# ===============================
 func iniciar_dash() -> void:
 	is_dashing = true
 	dash_timer = DASH_DURATION
@@ -301,6 +341,9 @@ func iniciar_dash() -> void:
 	animation.scale.x = dash_direction
 
 
+# ===============================
+# AFTERIMAGE
+# ===============================
 func criar_afterimage() -> void:
 	# Obtém a textura do frame atual
 	var textura: Texture2D = animation.sprite_frames.get_frame_texture(
@@ -386,7 +429,6 @@ func _on_game_timer_timeout() -> void:
 		# Marca que essa morte foi causada pelo tempo
 		morreu_por_tempo = true
 
-		# Não precisa zerar as vidas.
 		# A morte por tempo leva diretamente ao final secreto.
 		perder_vida()
 
@@ -468,7 +510,6 @@ func perder_vida() -> void:
 
 
 func finalizar_morte() -> void:
-
 	# Espera o som terminar
 	if playerdie_sfx.playing:
 		return
@@ -479,11 +520,7 @@ func finalizar_morte() -> void:
 	var music_bus := AudioServer.get_bus_index("Music")
 
 	if music_bus != -1:
-		# Se estava mutada antes da morte,
-		# continua mutada.
-		#
-		# Se estava ligada antes da morte,
-		# volta a ficar ligada.
+		# Restaura o estado original da música
 		AudioServer.set_bus_mute(music_bus, music_was_muted)
 
 	# ===============================
