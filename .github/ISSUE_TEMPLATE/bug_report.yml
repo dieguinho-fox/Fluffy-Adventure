@@ -1,9 +1,11 @@
+
 name: Reportar bug
-description: Nos conte oque quebrou no Fluffy Adventure
+description: Nos conte o que quebrou no Fluffy Adventure
 title: "[Bug]: "
 labels:
   - bug
   - Não confirmada
+
 body:
   - type: markdown
     attributes:
@@ -14,13 +16,14 @@ body:
     id: version
     attributes:
       label: Versão do Fluffy Adventure
-      description: description: Qual versão você está utilizando?
+      description: Qual versão você está utilizando?
       multiple: false
-         options:
-           - 1.1.0
-           - Versão futura
+      options:
+        - 1.1.0
+        - Versão futura
     validations:
       required: true
+
   - type: textarea
     id: system
     attributes:
@@ -28,6 +31,7 @@ body:
       description: Compartilhe informações do sistema como sistema operacional, versão do processador, memória RAM e placa de vídeo
     validations:
       required: true
+
   - type: textarea
     id: steps
     attributes:
@@ -39,24 +43,28 @@ body:
         3. ...
     validations:
       required: true
+
   - type: textarea
     id: expected
     attributes:
-      label: Compotamento esperado
+      label: Comportamento esperado
     validations:
       required: true
+
   - type: textarea
     id: actual
     attributes:
-      label: Compotamento atual
+      label: Comportamento atual
       description: Uma captura de tela já ajuda caso o bug seja visível na tela
     validations:
       required: true
+
   - type: textarea
     id: logs
     attributes:
       label: Log ou alguma outra coisa
       description: Algum erro ou mensagem relevante do log que ajude a corrigir o bug
+
   - type: checkboxes
     id: checklist
     attributes:
