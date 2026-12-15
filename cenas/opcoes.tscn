@@ -6,9 +6,7 @@
 [ext_resource type="FontFile" uid="uid://bjw68y3gx2d3k" path="res://Fontes/RevMiniPixel.ttf" id="4_uhesk"]
 [ext_resource type="Script" uid="uid://dfsby1g2mdmrg" path="res://Scripts/GDScript/audio.gd" id="5_d1jbt"]
 [ext_resource type="Script" uid="uid://80cgcc4cmag6" path="res://Scripts/GDScript/Traducao/traducoesvideo.gd" id="5_vpwnb"]
-[ext_resource type="Script" uid="uid://b2d880ewt77h0" path="res://Scripts/C#/Resolucoes.cs" id="6_akg0d"]
 [ext_resource type="Script" uid="uid://b6gdahja7s3tf" path="res://Scripts/GDScript/Traducao/traducoesaudio.gd" id="6_nmqb5"]
-[ext_resource type="Script" uid="uid://d37d102ahmsrl" path="res://Scripts/C#/AudioOutputSelector.cs" id="7_j5mii"]
 [ext_resource type="Script" uid="uid://c25g58my0y3b0" path="res://Scripts/GDScript/opcoes_pre_definidas.gd" id="7_oe885"]
 [ext_resource type="Script" uid="uid://ddtd7bbh3dsp" path="res://Scripts/GDScript/armazenamento.gd" id="8_4y3kj"]
 [ext_resource type="FontFile" uid="uid://b02m11qf0egxn" path="res://Fontes/at01.ttf" id="8_c8rbc"]
@@ -202,7 +200,6 @@ theme_override_colors/font_focus_color = Color(0.9490196, 0.9490196, 0, 1)
 theme_override_fonts/font = ExtResource("4_uhesk")
 theme_override_font_sizes/font_size = 50
 alignment = 1
-script = ExtResource("7_j5mii")
 
 [node name="Voltar" type="Button" parent="Áudio/VBoxContainer" unique_id=281665184]
 layout_mode = 2
@@ -388,7 +385,6 @@ theme_override_colors/font_focus_color = Color(0.9490196, 0.9490196, 0, 1)
 theme_override_fonts/font = ExtResource("4_uhesk")
 theme_override_font_sizes/font_size = 50
 alignment = 1
-script = ExtResource("6_akg0d")
 
 [node name="Voltar" type="Button" parent="Acessibilidade/VBoxContainer" unique_id=1895693082]
 layout_mode = 2

@@ -3,8 +3,8 @@ name: Reportar bug
 description: Nos conte o que quebrou no Fluffy Adventure
 title: "[Bug]: "
 labels:
-  - bug
   - Não confirmada
+type: Bug
 
 body:
   - type: markdown

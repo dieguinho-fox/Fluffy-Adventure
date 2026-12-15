@@ -1,0 +1,35 @@
+[gd_scene format=3 uid="uid://xgkd2y23bhdh"]
+
+[ext_resource type="FontFile" uid="uid://bjw68y3gx2d3k" path="res://Fontes/RevMiniPixel.ttf" id="1_o02vu"]
+
+[node name="Control" type="Control" unique_id=1381749511]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Saida" type="OptionButton" parent="." unique_id=65730769]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -141.0
+offset_top = -29.5
+offset_right = 141.0
+offset_bottom = 29.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_focus_color = Color(0.9490196, 0.9490196, 0, 1)
+theme_override_fonts/font = ExtResource("1_o02vu")
+theme_override_font_sizes/font_size = 50
+alignment = 1
+selected = 0
+item_count = 2
+popup/item_0/text = "Seleção 1"
+popup/item_0/id = 0
+popup/item_1/text = "Seleção 2"
+popup/item_1/id = 1

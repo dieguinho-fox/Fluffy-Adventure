@@ -37,10 +37,6 @@ const MSAA_2D_VALUES := [
 func _ready() -> void:
 	var is_android: bool = OS.get_name() == "Android"
 
-	$VBoxContainer/VSync.disabled = is_android
-	$VBoxContainer/TextureFilter.disabled = is_android
-	$VBoxContainer/Antiserrilhado.disabled = is_android
-
 	# ==============================
 	# Resolução
 	# ==============================

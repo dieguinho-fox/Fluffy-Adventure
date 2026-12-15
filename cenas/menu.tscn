@@ -136,7 +136,7 @@ theme_override_colors/font_pressed_color = Color(1, 0.69411767, 0, 1)
 theme_override_colors/font_hover_color = Color(0.9490196, 0.9490196, 0, 1)
 theme_override_fonts/font = ExtResource("5_nxpqr")
 theme_override_font_sizes/font_size = 75
-text = "Final"
+text = "teste"
 
 [node name="opcoes" type="Button" parent="botoes" unique_id=1205810938]
 auto_translate_mode = 2

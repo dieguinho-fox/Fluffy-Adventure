@@ -138,4 +138,4 @@ func _on_continuar_pressed() -> void:
 
 
 func _on_final_pressed() -> void:
-	get_tree().change_scene_to_file("res://cenas/boss_fight_2_carregamento.tscn")
+	get_tree().change_scene_to_file("res://teste.tscn")
