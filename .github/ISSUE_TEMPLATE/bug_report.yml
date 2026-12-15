@@ -1,0 +1,68 @@
+name: Reportar bug
+description: Nos conte oque quebrou no Fluffy Adventure
+title: "[Bug]: "
+labels:
+  - bug
+  - Não confirmada
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por fazer o Fluffy Adventure melhor!
+
+  - type: dropdown
+    id: version
+    attributes:
+      label: Versão do Fluffy Adventure
+      description: description: Qual versão você está utilizando?
+      multiple: false
+         options:
+           - 1.1.0
+           - Versão futura
+    validations:
+      required: true
+  - type: textarea
+    id: system
+    attributes:
+      label: Sistema
+      description: Compartilhe informações do sistema como sistema operacional, versão do processador, memória RAM e placa de vídeo
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Passos para reproduzir
+      description: Conte para nós como reproduzir o bug
+      placeholder: |
+        1. Abrir ...
+        2. Selecionar ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Compotamento esperado
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Compotamento atual
+      description: Uma captura de tela já ajuda caso o bug seja visível na tela
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log ou alguma outra coisa
+      description: Algum erro ou mensagem relevante do log que ajude a corrigir o bug
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: Verifiquei as issues existentes para confirmar se isso já não foi relatado anteriormente.
+          required: true
+        - label: Estou utilizando a versão mais recente ou o commit da branch principal.
+          required: false
