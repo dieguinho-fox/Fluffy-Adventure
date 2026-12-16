@@ -27,6 +27,7 @@ var transitioning: bool = false
 
 
 func _ready() -> void:
+	Input.set_mouse_mode(Input.MOUSE_MODE_HIDDEN)
 	$ColorRect/Fade/Label.text = tr("Aviso")
 	$ColorRect/Fade/Label2.text = tr("luzespiscantes")
 	$ColorRect/Fade/Label3.text = tr("teclapc")

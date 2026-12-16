@@ -1,33 +1,69 @@
 
 extends Node
 
+@export_group("Configurações de atualização")
+@export var popup_name: String = "PopUp"
+
 const CURRENT_VERSION: String = "1.0.0"
 const RELEASE_CHANNEL: String = "stable"
+
+const MENU_SCENE_PATH: String = "res://cenas/menu.tscn"
 
 const VERSION_URL: String = "https://raw.githubusercontent.com/dieguinho-fox/Fluffy-Adventure/refs/heads/main/latest_version.json"
 const CHANGELOG_URL: String = "https://raw.githubusercontent.com/dieguinho-fox/Fluffy-Adventure/main/CHANGELOG.md"
 
-const POPUP_SCENE: PackedScene = preload("res://cenas/Prefabs/pop_up.tscn")
 const REQUEST_TIMEOUT: float = 20.0
 
 var http: HTTPRequest
 
-var verificacao_iniciada: bool = false
-var requisicao_em_andamento: bool = false
-var request_stage: String = ""
+var verificacao_iniciada := false
+var requisicao_em_andamento := false
+var request_stage := ""
 
-var latest_version: String = ""
-var release_url: String = ""
-var changelog_text: String = ""
+var latest_version := ""
+var release_url := ""
+var changelog_text := ""
 
+var menu_instance: Node = null
 var popup_instance: Control = null
+
+var popup_pendente := false
+var aviso_popup_emitido := false
 
 
 func _ready() -> void:
 	print("[UpdateManager] Autoload inicializado!")
-	print("[UpdateManager] ID: ", get_instance_id())
+	print("[UpdateManager] Popup configurado: ", popup_name)
+	print("[UpdateManager] Aguardando menu.tscn...")
 
-	verificar_atualizacoes()
+
+func _process(_delta: float) -> void:
+	if menu_instance == null or not is_instance_valid(menu_instance):
+		menu_instance = encontrar_menu(get_tree().root)
+
+		if menu_instance != null:
+			print("[UpdateManager] Menu encontrado!")
+			print("[UpdateManager] Nome: ", menu_instance.name)
+			print("[UpdateManager] Caminho: ", menu_instance.get_path())
+
+	if menu_instance != null and not verificacao_iniciada:
+		verificar_atualizacoes()
+
+	if popup_pendente:
+		procurar_popup()
+
+
+func encontrar_menu(no: Node) -> Node:
+	if no.scene_file_path == MENU_SCENE_PATH:
+		return no
+
+	for filho in no.get_children():
+		var encontrado := encontrar_menu(filho)
+
+		if encontrado != null:
+			return encontrado
+
+	return null
 
 
 func verificar_atualizacoes() -> void:
@@ -36,7 +72,7 @@ func verificar_atualizacoes() -> void:
 
 	verificacao_iniciada = true
 
-	print("[UpdateManager] Iniciando verificação única...")
+	print("[UpdateManager] Iniciando verificação...")
 
 	http = HTTPRequest.new()
 	http.timeout = REQUEST_TIMEOUT
@@ -48,7 +84,7 @@ func verificar_atualizacoes() -> void:
 
 
 func solicitar_versao() -> void:
-	if requisicao_em_andamento:
+	if requisicao_em_andamento or http == null:
 		return
 
 	request_stage = "version"
@@ -56,7 +92,7 @@ func solicitar_versao() -> void:
 
 	print("[UpdateManager] Consultando versão...")
 
-	var erro: Error = http.request(
+	var erro := http.request(
 		VERSION_URL,
 		PackedStringArray([
 			"User-Agent: Fluffy-Adventure",
@@ -64,15 +100,13 @@ func solicitar_versao() -> void:
 		])
 	)
 
-	print("[UpdateManager] Resultado: ", erro)
-
 	if erro != OK:
 		requisicao_em_andamento = false
 		_falha("Erro ao consultar versão: " + str(erro))
 
 
 func solicitar_changelog() -> void:
-	if requisicao_em_andamento:
+	if requisicao_em_andamento or http == null:
 		return
 
 	request_stage = "changelog"
@@ -80,7 +114,7 @@ func solicitar_changelog() -> void:
 
 	print("[UpdateManager] Consultando changelog...")
 
-	var erro_changelog: Error = http.request(
+	var erro := http.request(
 		CHANGELOG_URL,
 		PackedStringArray([
 			"User-Agent: Fluffy-Adventure",
@@ -88,20 +122,17 @@ func solicitar_changelog() -> void:
 		])
 	)
 
-	print("[UpdateManager] Resultado do changelog: ", erro_changelog)
-
-	if erro_changelog != OK:
+	if erro != OK:
 		requisicao_em_andamento = false
-		_falha("Erro ao consultar changelog: " + str(erro_changelog))
+		_falha("Erro ao consultar changelog: " + str(erro))
 
 
 func _on_request_completed(
 	result: int,
 	response_code: int,
-	headers: PackedStringArray,
+	_headers: PackedStringArray,
 	body: PackedByteArray
 ) -> void:
-
 	requisicao_em_andamento = false
 
 	print("[UpdateManager] Requisição concluída!")
@@ -116,7 +147,7 @@ func _on_request_completed(
 		_falha("Erro HTTP: " + str(response_code))
 		return
 
-	var resposta: String = body.get_string_from_utf8()
+	var resposta := body.get_string_from_utf8()
 
 	match request_stage:
 		"version":
@@ -165,11 +196,11 @@ func processar_versao(conteudo: String) -> void:
 		return
 
 	if comparar_versoes(latest_version, CURRENT_VERSION) <= 0:
-		print("[UpdateManager] Jogo atualizado!")
+		print("[UpdateManager] Nenhuma atualização disponível.")
 		finalizar_requisicao()
 		return
 
-	print("[UpdateManager] Atualização encontrada!")
+	print("[UpdateManager] Atualização disponível!")
 
 	solicitar_changelog()
 
@@ -187,7 +218,10 @@ func processar_changelog(conteudo: String) -> void:
 
 	finalizar_requisicao()
 
-	mostrar_popup(latest_version, changelog_text, release_url)
+	popup_pendente = true
+	aviso_popup_emitido = false
+
+	print("[UpdateManager] Procurando o nó: ", popup_name)
 
 
 func comparar_versoes(versao_a: String, versao_b: String) -> int:
@@ -214,38 +248,71 @@ func comparar_versoes(versao_a: String, versao_b: String) -> int:
 	return 0
 
 
-func mostrar_popup(versao: String, descricao: String, url: String) -> void:
-	if popup_instance != null and is_instance_valid(popup_instance):
+func procurar_popup() -> void:
+	if not popup_pendente:
 		return
 
-	var cena_atual := get_tree().current_scene
-
-	if cena_atual == null:
-		push_warning("[UpdateManager] Cena atual não encontrada.")
+	if menu_instance == null or not is_instance_valid(menu_instance):
 		return
 
-	popup_instance = POPUP_SCENE.instantiate() as Control
-
-	if popup_instance == null:
-		push_error("[UpdateManager] Não foi possível criar o popup.")
+	if popup_name.strip_edges().is_empty():
+		push_warning("[UpdateManager] O nome do popup está vazio.")
+		popup_pendente = false
 		return
 
-	cena_atual.add_child(popup_instance)
-
-	popup_instance.call(
-		"configurar_atualizacao",
-		versao,
-		descricao,
-		url
+	# Primeiro procura diretamente entre os filhos de menu.
+	var popup_existente := menu_instance.get_node_or_null(
+		NodePath(popup_name)
 	)
 
-	popup_instance.tree_exited.connect(_on_popup_closed)
+	# Se não for filho direto, procura nos descendentes.
+	if popup_existente == null:
+		popup_existente = menu_instance.find_child(
+			popup_name,
+			true,
+			false
+		)
 
-	print("[UpdateManager] Popup exibido!")
+	if popup_existente == null:
+		if not aviso_popup_emitido:
+			print("[UpdateManager] Ainda não encontrou: ", popup_name)
+			print("[UpdateManager] Filhos de menu:")
 
+			for filho in menu_instance.get_children():
+				print(" - ", filho.name)
 
-func _on_popup_closed() -> void:
-	popup_instance = null
+			aviso_popup_emitido = true
+
+		return
+
+	if not popup_existente.has_method("configurar_atualizacao"):
+		push_warning(
+			"[UpdateManager] O nó encontrado não possui configurar_atualizacao()."
+		)
+		popup_pendente = false
+		return
+
+	var popup_control := popup_existente as Control
+
+	if popup_control == null:
+		push_warning("[UpdateManager] O popup encontrado não é um Control.")
+		popup_pendente = false
+		return
+
+	popup_instance = popup_control
+	popup_pendente = false
+
+	popup_instance.call_deferred(
+		"configurar_atualizacao",
+		latest_version,
+		changelog_text,
+		release_url
+	)
+
+	popup_instance.call_deferred("show")
+
+	print("[UpdateManager] Popup encontrado!")
+	print("[UpdateManager] Caminho: ", popup_instance.get_path())
 
 
 func _falha(mensagem: String) -> void:

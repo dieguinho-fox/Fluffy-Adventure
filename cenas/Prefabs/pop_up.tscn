@@ -1675,7 +1675,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 0.67058825)
+color = Color(0, 0, 0, 0.20392157)
 
 [node name="Content_Label" type="RichTextLabel" parent="ColorRect" unique_id=1569236788]
 z_index = 1
@@ -1687,6 +1687,7 @@ offset_bottom = 805.0
 theme_override_colors/default_color = Color(0, 0, 0, 1)
 theme_override_colors/font_outline_color = Color(0, 0.5372549, 1, 1)
 theme_override_fonts/normal_font = ExtResource("2_rgggk")
+theme_override_fonts/bold_font = ExtResource("2_rgggk")
 theme_override_font_sizes/normal_font_size = 32
 bbcode_enabled = true
 horizontal_alignment = 1
@@ -1724,7 +1725,7 @@ theme_override_constants/margin_bottom = 4
 layout_mode = 2
 size_flags_vertical = 0
 text = "Atualização disponível
-v1.1.1"
+Procurando dados..."
 label_settings = SubResource("LabelSettings_pcxg2")
 horizontal_alignment = 1
 

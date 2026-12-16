@@ -98,7 +98,7 @@ func _apply_video_settings() -> void:
 
 	else:
 		DisplayServer.window_set_mode(
-			DisplayServer.WINDOW_MODE_WINDOWED
+			DisplayServer.WINDOW_MODE_MAXIMIZED
 		)
 
 		_apply_saved_resolution(cfg)

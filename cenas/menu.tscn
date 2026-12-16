@@ -26,6 +26,7 @@
 [ext_resource type="Script" uid="uid://oxped8pvh52e" path="res://Scripts/GDScript/conquistasbtn.gd" id="22_kgems"]
 [ext_resource type="Texture2D" uid="uid://bfoc76pt1egp7" path="res://Interface/Menu/Suporte_Normal.png" id="24_hialk"]
 [ext_resource type="Texture2D" uid="uid://o6frdyjdt3f7" path="res://Interface/Menu/Suporte_Pressed.png" id="25_dr0ct"]
+[ext_resource type="PackedScene" uid="uid://bpkpgd53d2qj7" path="res://cenas/Prefabs/pop_up.tscn" id="27_5ov2j"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_64url"]
 font = ExtResource("5_nxpqr")
@@ -354,6 +355,9 @@ texture_normal = ExtResource("24_hialk")
 texture_pressed = ExtResource("25_dr0ct")
 texture_focused = ExtResource("25_dr0ct")
 script = ExtResource("22_kgems")
+
+[node name="PopUp" parent="." unique_id=709389156 groups=["Configurações de atualização"] instance=ExtResource("27_5ov2j")]
+layout_mode = 1
 
 [connection signal="pressed" from="botoes/jogar" to="." method="_on_jogar_pressed"]
 [connection signal="pressed" from="botoes/continuar" to="botoes" method="_on_continuar_pressed"]

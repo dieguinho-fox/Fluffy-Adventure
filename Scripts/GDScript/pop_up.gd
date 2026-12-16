@@ -13,8 +13,13 @@ var update_version: String = ""
 var changelog: String = ""
 var download_url: String = ""
 
+const TITULO_TAMANHO: int = 50
+const LINK_COR: String = "#0089ff"
+
 
 func _ready() -> void:
+	baixar_button.focus_mode = Control.FOCUS_ALL
+	baixar_button.call_deferred("grab_focus")
 	content_label.bbcode_enabled = true
 	content_label.meta_clicked.connect(_on_meta_clicked)
 
@@ -64,8 +69,8 @@ func converter_markdown(texto: String) -> String:
 
 		# Títulos Markdown
 		if atual.begins_with("# "):
-			var titulo: String = atual.substr(2)
-			resultado += "[b]" + escapar_bbcode(titulo) + "[/b]\n"
+			var titulo: String = escapar_bbcode(atual.substr(2))
+			resultado += "[font_size=" + str(TITULO_TAMANHO) + "][b]" + titulo + "[/b][/font_size]\n"
 			continue
 
 		# Listas Markdown
@@ -87,7 +92,7 @@ func converter_markdown(texto: String) -> String:
 			var nome_link: String = escapar_bbcode(correspondencia.get_string(1))
 			var endereco: String = correspondencia.get_string(2)
 
-			texto_convertido += "[url=" + endereco + "]" + nome_link + "[/url]"
+			texto_convertido += "[url=" + endereco + "][color=" + LINK_COR + "]" + nome_link + "[/color][/url]"
 
 			posicao = fim
 

@@ -68,6 +68,7 @@ enemies=""
 player=""
 doors=""
 ignore_language_font="ignorar a mudança de fonte caso o idioma seja alterado"
+"Configurações de atualização"=""
 
 [gui]
 
