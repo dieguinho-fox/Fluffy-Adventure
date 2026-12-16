@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://dly2p1k45pw8k" path="res://Scripts/GDScript/pop_up.gd" id="1_cuunv"]
 [ext_resource type="FontFile" uid="uid://bjw68y3gx2d3k" path="res://Fontes/RevMiniPixel.ttf" id="2_rgggk"]
 [ext_resource type="Texture2D" uid="uid://wwxiu2henh0l" path="res://Sprites/Dialog/Dialog_Box(16 x 16).png" id="3_pvqds"]
-[ext_resource type="Script" uid="uid://dl8y1uyvmfu33" path="res://Scripts/Update/UpdateManager.gd" id="4_rgggk"]
 
 [sub_resource type="Image" id="Image_u2eyd"]
 data = {
@@ -1686,6 +1685,7 @@ offset_top = 234.0
 offset_right = 1536.25
 offset_bottom = 805.0
 theme_override_colors/default_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0.5372549, 1, 1)
 theme_override_fonts/normal_font = ExtResource("2_rgggk")
 theme_override_font_sizes/normal_font_size = 32
 bbcode_enabled = true
@@ -1815,6 +1815,3 @@ theme_override_colors/font_hover_color = Color(0.9490196, 0.9490196, 0, 1)
 theme_override_fonts/font = ExtResource("2_rgggk")
 theme_override_font_sizes/font_size = 50
 text = "Deslogar"
-
-[node name="Node" type="Node" parent="." unique_id=1829884406]
-script = ExtResource("4_rgggk")

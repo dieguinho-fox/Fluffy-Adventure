@@ -16,13 +16,13 @@ var download_url: String = ""
 
 func _ready() -> void:
 	content_label.bbcode_enabled = true
+	content_label.meta_clicked.connect(_on_meta_clicked)
+
 	deslogar_button.hide()
 
 	baixar_button.pressed.connect(_on_baixar_pressed)
 	lembrar_button.pressed.connect(_on_lembrar_pressed)
 	ok_button.pressed.connect(_on_ok_pressed)
-
-	content_label.meta_clicked.connect(_on_meta_clicked)
 
 	print("[PopUp] Inicializado!")
 
@@ -32,11 +32,7 @@ func configurar_atualizacao(versao: String, descricao: String, url: String) -> v
 	changelog = descricao
 	download_url = url
 
-	print("[PopUp] Configurando atualização...")
-	print("[PopUp] Versão: ", versao)
-	print("[PopUp] Changelog recebido: ", descricao)
-
-	var versao_exibida: String = versao
+	var versao_exibida: String = update_version
 
 	if not versao_exibida.begins_with("v"):
 		versao_exibida = "v" + versao_exibida
@@ -46,15 +42,18 @@ func configurar_atualizacao(versao: String, descricao: String, url: String) -> v
 	content_label.clear()
 	content_label.parse_bbcode(converter_markdown(changelog))
 
-	print("[PopUp] Texto final: ", content_label.text)
+	print("[PopUp] Atualização configurada!")
+	print("[PopUp] Versão: ", versao_exibida)
+	print("[PopUp] Changelog: ", changelog.length(), " caracteres")
 
 
 func converter_markdown(texto: String) -> String:
 	var resultado: String = ""
-	var linhas: PackedStringArray = texto.split("\n")
 
 	var regex_links := RegEx.new()
 	regex_links.compile(r"\[([^\]]+)\]\((https?://[^)]+)\)")
+
+	var linhas: PackedStringArray = texto.split("\n")
 
 	for linha in linhas:
 		var atual: String = linha.strip_edges()
@@ -63,40 +62,62 @@ func converter_markdown(texto: String) -> String:
 			resultado += "\n"
 			continue
 
-		# Títulos
+		# Títulos Markdown
 		if atual.begins_with("# "):
-			resultado += "[b]" + atual.substr(2) + "[/b]\n"
+			var titulo: String = atual.substr(2)
+			resultado += "[b]" + escapar_bbcode(titulo) + "[/b]\n"
 			continue
 
-		# Listas
+		# Listas Markdown
 		if atual.begins_with("* ") or atual.begins_with("- "):
 			atual = "• " + atual.substr(2)
 
-		# Links
-		var correspondencias := regex_links.search_all(atual)
+		# Conversão de links Markdown
+		var correspondencias: Array[RegExMatch] = regex_links.search_all(atual)
+
+		var texto_convertido: String = ""
+		var posicao: int = 0
 
 		for correspondencia in correspondencias:
-			var texto_link: String = correspondencia.get_string(1)
+			var inicio: int = correspondencia.get_start()
+			var fim: int = correspondencia.get_end()
+
+			texto_convertido += escapar_bbcode(atual.substr(posicao, inicio - posicao))
+
+			var nome_link: String = escapar_bbcode(correspondencia.get_string(1))
 			var endereco: String = correspondencia.get_string(2)
 
-			var substituicao: String = "[url]" + endereco + "[/url]"
-			atual = atual.replace(correspondencia.get_string(0), substituicao)
+			texto_convertido += "[url=" + endereco + "]" + nome_link + "[/url]"
 
-		resultado += atual + "\n"
+			posicao = fim
+
+		texto_convertido += escapar_bbcode(atual.substr(posicao))
+
+		resultado += texto_convertido + "\n"
 
 	return resultado.strip_edges()
 
 
+func escapar_bbcode(texto: String) -> String:
+	return texto.replace("[", "[lb]").replace("]", "[rb]")
+
+
 func _on_meta_clicked(meta: Variant) -> void:
-	OS.shell_open(str(meta))
+	var endereco: String = str(meta)
+
+	if endereco.begins_with("http://") or endereco.begins_with("https://"):
+		OS.shell_open(endereco)
 
 
 func _on_baixar_pressed() -> void:
-	if download_url.is_empty():
-		push_warning("[PopUp] Link da release vazio.")
+	if download_url.strip_edges().is_empty():
+		push_warning("[PopUp] URL da atualização vazia.")
 		return
 
-	OS.shell_open(download_url)
+	var erro: Error = OS.shell_open(download_url)
+
+	if erro != OK:
+		push_error("[PopUp] Não foi possível abrir a página: " + str(erro))
 
 
 func _on_lembrar_pressed() -> void:

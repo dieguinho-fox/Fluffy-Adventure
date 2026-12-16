@@ -30,7 +30,6 @@ Idiomas="*res://Lang/idiomas.gd"
 Globals="*res://Scripts/GDScript/globals.gd"
 FpsMonitorGlobal="*res://Scripts/GDScript/fps_monitor_global.gd"
 Fullscreen="*res://Scripts/GDScript/fullscreen.gd"
-Avisofimdosuportewindows="*uid://bqxijt2nv3d4j"
 DialogManager="*uid://dxe1ef6xlctfj"
 Achievements="*uid://kfwa0tbkqiho"
 DebugOverlay="*uid://b6tx8h8b7ewet"
@@ -38,6 +37,7 @@ DiscordSDKLoader="*uid://b1v6dmah60lsf"
 DiscordSdk="*uid://dm1p1xrrrua83"
 SaveSyncManager="*uid://k8fv6jmo1vs6"
 AccountManager1="*uid://fv2kr0i3rh7f"
+UpdateManager="*uid://dl8y1uyvmfu33"
 
 [debug]
 

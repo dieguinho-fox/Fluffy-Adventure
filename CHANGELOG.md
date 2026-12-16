@@ -1,6 +1,6 @@
+ï»¿
+# AdiÃ§Ãµes
+* Sistema de salvamento na nuvem atravÃ©s do novo [Fluffy Account](https://dieguinho-fox.github.io/Fluffy-Community/)
 
-# Adições
-* Sistema de salvamento na nuvem através do novo [Fluffy Account](https://dieguinho-fox.github.io/Fluffy-Community/)
-
-# Mudanças
+# MudanÃ§as
 * Agora tem avisos quando o dalf dar um dash

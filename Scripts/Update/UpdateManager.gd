@@ -2,31 +2,41 @@
 extends Node
 
 const CURRENT_VERSION: String = "1.0.0"
-const TEST_MODE: bool = false
+const RELEASE_CHANNEL: String = "stable"
 
-const GITHUB_API: String = "https://api.github.com/repos/dieguinho-fox/Fluffy-Adventure/releases/latest"
+const VERSION_URL: String = "https://raw.githubusercontent.com/dieguinho-fox/Fluffy-Adventure/refs/heads/main/latest_version.json"
+const CHANGELOG_URL: String = "https://raw.githubusercontent.com/dieguinho-fox/Fluffy-Adventure/main/CHANGELOG.md"
+
 const POPUP_SCENE: PackedScene = preload("res://cenas/Prefabs/pop_up.tscn")
+const REQUEST_TIMEOUT: float = 20.0
 
-const REQUEST_TIMEOUT: float = 15.0
+var http: HTTPRequest
 
-var http: HTTPRequest = null
+var verificacao_iniciada: bool = false
+var requisicao_em_andamento: bool = false
+var request_stage: String = ""
+
+var latest_version: String = ""
+var release_url: String = ""
+var changelog_text: String = ""
+
 var popup_instance: Control = null
 
 
-func _enter_tree() -> void:
-	print("[UpdateManager] Entrou na árvore!")
-
-
 func _ready() -> void:
-	print("[UpdateManager] Inicializado!")
-	check_for_updates()
+	print("[UpdateManager] Autoload inicializado!")
+	print("[UpdateManager] ID: ", get_instance_id())
+
+	verificar_atualizacoes()
 
 
-func check_for_updates() -> void:
-	if http != null:
+func verificar_atualizacoes() -> void:
+	if verificacao_iniciada:
 		return
 
-	print("Verificando atualizações do Fluffy Adventure...")
+	verificacao_iniciada = true
+
+	print("[UpdateManager] Iniciando verificação única...")
 
 	http = HTTPRequest.new()
 	http.timeout = REQUEST_TIMEOUT
@@ -34,129 +44,166 @@ func check_for_updates() -> void:
 
 	http.request_completed.connect(_on_request_completed)
 
-	var headers: PackedStringArray = [
-		"Accept: application/vnd.github+json",
-		"User-Agent: Fluffy-Adventure"
-	]
+	solicitar_versao()
 
-	var erro: Error = http.request(GITHUB_API, headers)
+
+func solicitar_versao() -> void:
+	if requisicao_em_andamento:
+		return
+
+	request_stage = "version"
+	requisicao_em_andamento = true
+
+	print("[UpdateManager] Consultando versão...")
+
+	var erro: Error = http.request(
+		VERSION_URL,
+		PackedStringArray([
+			"User-Agent: Fluffy-Adventure",
+			"Cache-Control: no-cache"
+		])
+	)
+
+	print("[UpdateManager] Resultado: ", erro)
 
 	if erro != OK:
-		push_warning("Não foi possível iniciar a verificação: " + str(erro))
-		_finalizar_requisicao()
+		requisicao_em_andamento = false
+		_falha("Erro ao consultar versão: " + str(erro))
+
+
+func solicitar_changelog() -> void:
+	if requisicao_em_andamento:
+		return
+
+	request_stage = "changelog"
+	requisicao_em_andamento = true
+
+	print("[UpdateManager] Consultando changelog...")
+
+	var erro_changelog: Error = http.request(
+		CHANGELOG_URL,
+		PackedStringArray([
+			"User-Agent: Fluffy-Adventure",
+			"Cache-Control: no-cache"
+		])
+	)
+
+	print("[UpdateManager] Resultado do changelog: ", erro_changelog)
+
+	if erro_changelog != OK:
+		requisicao_em_andamento = false
+		_falha("Erro ao consultar changelog: " + str(erro_changelog))
 
 
 func _on_request_completed(
 	result: int,
 	response_code: int,
-	_headers: PackedStringArray,
+	headers: PackedStringArray,
 	body: PackedByteArray
 ) -> void:
 
-	print("Resultado da requisição: ", result)
-	print("Código HTTP: ", response_code)
+	requisicao_em_andamento = false
+
+	print("[UpdateManager] Requisição concluída!")
+	print("[UpdateManager] Etapa: ", request_stage)
+	print("[UpdateManager] HTTP: ", response_code)
 
 	if result != HTTPRequest.RESULT_SUCCESS:
-		push_warning("Falha na conexão com o GitHub.")
-		_finalizar_requisicao()
+		_falha("Falha na conexão: " + str(result))
 		return
 
 	if response_code != 200:
-		print("========== ERRO DO GITHUB ==========")
-		print("HTTP: ", response_code)
-		print("Resposta: ", body.get_string_from_utf8())
-		print("Headers: ", _headers)
-		print("===================================")
-		
-		push_warning("O GitHub retornou HTTP: " + str(response_code))
-		_finalizar_requisicao()
+		_falha("Erro HTTP: " + str(response_code))
 		return
 
-	var json: JSON = JSON.new()
-	var json_text: String = body.get_string_from_utf8()
+	var resposta: String = body.get_string_from_utf8()
 
-	if json.parse(json_text) != OK:
-		push_warning("Não foi possível interpretar a resposta do GitHub.")
-		_finalizar_requisicao()
+	match request_stage:
+		"version":
+			processar_versao(resposta)
+
+		"changelog":
+			processar_changelog(resposta)
+
+		_:
+			_falha("Etapa desconhecida.")
+
+
+func processar_versao(conteudo: String) -> void:
+	print("[UpdateManager] Processando versão...")
+
+	var json := JSON.new()
+
+	if json.parse(conteudo) != OK:
+		_falha("Não foi possível interpretar latest_version.json.")
 		return
 
 	if not json.data is Dictionary:
-		push_warning("Resposta inválida do GitHub.")
-		_finalizar_requisicao()
+		_falha("Formato inválido no arquivo de versão.")
 		return
 
-	var release: Dictionary = json.data
+	var dados: Dictionary = json.data
 
-	var latest_version: String = str(release.get("tag_name", "")).strip_edges()
-	var release_url: String = str(release.get("html_url", "")).strip_edges()
-	var release_body: String = str(release.get("body", ""))
-
-	print("========== GITHUB RELEASE ==========")
-	print("Tag: ", latest_version)
-	print("URL: ", release_url)
-	print("BODY BRUTO DO GITHUB:")
-	print(release_body)
-	print("TAMANHO DO BODY: ", release_body.length())
-	print("===================================")
-
-	if latest_version.is_empty():
-		push_warning("A release não possui uma tag.")
-		_finalizar_requisicao()
+	if not dados.has(RELEASE_CHANNEL):
+		_falha("Canal não encontrado: " + RELEASE_CHANNEL)
 		return
 
-	if bool(release.get("draft", false)) or bool(release.get("prerelease", false)):
-		print("A release não é estável.")
-		_finalizar_requisicao()
+	var canal: Variant = dados[RELEASE_CHANNEL]
+
+	if not canal is Dictionary:
+		_falha("Dados do canal inválidos.")
 		return
 
-	var comparacao: int = comparar_versoes(latest_version, CURRENT_VERSION)
+	latest_version = str(canal.get("version", "")).strip_edges()
+	release_url = str(canal.get("url", "")).strip_edges()
 
-	print("Versão instalada: ", CURRENT_VERSION)
-	print("Comparação de versões: ", comparacao)
+	print("[UpdateManager] Instalada: ", CURRENT_VERSION)
+	print("[UpdateManager] Publicada: ", latest_version)
 
-	if comparacao <= 0 and not TEST_MODE:
-		print("O Fluffy Adventure já está atualizado.")
-		_finalizar_requisicao()
+	if latest_version.is_empty() or release_url.is_empty():
+		_falha("Versão ou URL inválida.")
 		return
 
-	if release_url.is_empty():
-		push_warning("A release não possui um endereço.")
-		_finalizar_requisicao()
+	if comparar_versoes(latest_version, CURRENT_VERSION) <= 0:
+		print("[UpdateManager] Jogo atualizado!")
+		finalizar_requisicao()
 		return
 
-	if release_body.strip_edges().is_empty():
-		push_warning("O GitHub retornou um changelog vazio.")
+	print("[UpdateManager] Atualização encontrada!")
 
-	if TEST_MODE:
-		print("[UpdateManager] MODO DE TESTE ATIVADO!")
+	solicitar_changelog()
 
-	mostrar_popup(latest_version, release_body, release_url)
 
-	_finalizar_requisicao()
+func processar_changelog(conteudo: String) -> void:
+	print("[UpdateManager] Processando changelog...")
+
+	changelog_text = conteudo.strip_edges()
+
+	if changelog_text.is_empty():
+		_falha("O changelog está vazio.")
+		return
+
+	print("[UpdateManager] Changelog recebido!")
+
+	finalizar_requisicao()
+
+	mostrar_popup(latest_version, changelog_text, release_url)
 
 
 func comparar_versoes(versao_a: String, versao_b: String) -> int:
-	var partes_a: PackedStringArray = versao_a.trim_prefix("v").split("-")
-	var partes_b: PackedStringArray = versao_b.trim_prefix("v").split("-")
+	var regex := RegEx.new()
+	regex.compile("^v?(\\d+)\\.(\\d+)\\.(\\d+)")
 
-	var a: PackedStringArray = partes_a[0].split(".")
-	var b: PackedStringArray = partes_b[0].split(".")
+	var match_a := regex.search(versao_a)
+	var match_b := regex.search(versao_b)
 
-	var tamanho: int = maxi(a.size(), b.size())
+	if match_a == null or match_b == null:
+		push_warning("[UpdateManager] Formato de versão inválido.")
+		return 0
 
-	for i: int in range(tamanho):
-		var numero_a: int = 0
-		var numero_b: int = 0
-
-		if i < a.size():
-			if not a[i].is_valid_int():
-				return 0
-			numero_a = int(a[i])
-
-		if i < b.size():
-			if not b[i].is_valid_int():
-				return 0
-			numero_b = int(b[i])
+	for i in range(1, 4):
+		var numero_a := int(match_a.get_string(i))
+		var numero_b := int(match_b.get_string(i))
 
 		if numero_a > numero_b:
 			return 1
@@ -171,33 +218,46 @@ func mostrar_popup(versao: String, descricao: String, url: String) -> void:
 	if popup_instance != null and is_instance_valid(popup_instance):
 		return
 
-	var cena_atual: Node = get_tree().current_scene
+	var cena_atual := get_tree().current_scene
 
 	if cena_atual == null:
-		push_warning("Não foi possível encontrar a cena atual.")
+		push_warning("[UpdateManager] Cena atual não encontrada.")
 		return
 
 	popup_instance = POPUP_SCENE.instantiate() as Control
 
 	if popup_instance == null:
-		push_error("Não foi possível instanciar o popup.")
+		push_error("[UpdateManager] Não foi possível criar o popup.")
 		return
 
 	cena_atual.add_child(popup_instance)
 
-	print("Enviando changelog para o popup...")
-	print("Tamanho enviado: ", descricao.length())
-
-	popup_instance.call("configurar_atualizacao", versao, descricao, url)
+	popup_instance.call(
+		"configurar_atualizacao",
+		versao,
+		descricao,
+		url
+	)
 
 	popup_instance.tree_exited.connect(_on_popup_closed)
+
+	print("[UpdateManager] Popup exibido!")
 
 
 func _on_popup_closed() -> void:
 	popup_instance = null
 
 
-func _finalizar_requisicao() -> void:
+func _falha(mensagem: String) -> void:
+	push_warning("[UpdateManager] " + mensagem)
+	finalizar_requisicao()
+
+
+func finalizar_requisicao() -> void:
+	requisicao_em_andamento = false
+
 	if http != null:
 		http.queue_free()
 		http = null
+
+	print("[UpdateManager] Verificação finalizada.")
