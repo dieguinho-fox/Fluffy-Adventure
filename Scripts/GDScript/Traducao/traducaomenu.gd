@@ -135,7 +135,3 @@ func _on_continuar_pressed() -> void:
 
 	print("▶️ Continuando jogo em:", saved_scene_path)
 	get_tree().change_scene_to_file(saved_scene_path)
-
-
-func _on_final_pressed() -> void:
-	get_tree().change_scene_to_file("res://teste.tscn")

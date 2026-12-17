@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://c74l1mfplkeut"]
+﻿[gd_scene format=3 uid="uid://c74l1mfplkeut"]
 
 [ext_resource type="Script" uid="uid://c0vhq0lp38b53" path="res://Scripts/GDScript/menu principal/opcoes/opcoes.gd" id="1_c0g00"]
 [ext_resource type="Texture2D" uid="uid://p35kvnv5ffh1" path="res://Tilesets/Seasonal Tilesets/1 - Grassland/Background parts/_Complete_static_BG_(288 x 208).png" id="2_5ha7l"]
@@ -42,7 +42,7 @@ outline_size = 10
 outline_color = Color(0, 0, 0, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_j5mii"]
-font = ExtResource("8_c8rbc")
+font = ExtResource("4_uhesk")
 font_size = 100
 outline_size = 10
 outline_color = Color(0, 0, 0, 1)

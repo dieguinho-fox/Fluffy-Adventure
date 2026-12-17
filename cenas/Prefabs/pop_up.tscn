@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://dly2p1k45pw8k" path="res://Scripts/GDScript/pop_up.gd" id="1_cuunv"]
 [ext_resource type="FontFile" uid="uid://bjw68y3gx2d3k" path="res://Fontes/RevMiniPixel.ttf" id="2_rgggk"]
 [ext_resource type="Texture2D" uid="uid://wwxiu2henh0l" path="res://Sprites/Dialog/Dialog_Box(16 x 16).png" id="3_pvqds"]
+[ext_resource type="Texture2D" uid="uid://cjjd6m76xbiia" path="res://Interface/Pop Up/Info.png" id="4_rgggk"]
 
 [sub_resource type="Image" id="Image_u2eyd"]
 data = {
@@ -127,6 +128,7 @@ font_name = "RevMiniPixel"
 style_name = "Regular"
 subpixel_positioning = 0
 msdf_pixel_range = 8
+msdf_size = 128
 cache/0/variation_coordinates = {}
 cache/0/face_index = 0
 cache/0/embolden = 0.0
@@ -1816,3 +1818,8 @@ theme_override_colors/font_hover_color = Color(0.9490196, 0.9490196, 0, 1)
 theme_override_fonts/font = ExtResource("2_rgggk")
 theme_override_font_sizes/font_size = 50
 text = "Deslogar"
+
+[node name="Info" type="Sprite2D" parent="." unique_id=190527659]
+position = Vector2(476, 187)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("4_rgggk")

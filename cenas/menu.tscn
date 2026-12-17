@@ -126,19 +126,6 @@ theme_override_fonts/font = ExtResource("5_nxpqr")
 theme_override_font_sizes/font_size = 75
 text = "Continuar"
 
-[node name="final" type="Button" parent="botoes" unique_id=1609214233]
-visible = false
-texture_filter = 1
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-theme_override_colors/font_focus_color = Color(0.9490196, 0.9490196, 0, 1)
-theme_override_colors/font_pressed_color = Color(1, 0.69411767, 0, 1)
-theme_override_colors/font_hover_color = Color(0.9490196, 0.9490196, 0, 1)
-theme_override_fonts/font = ExtResource("5_nxpqr")
-theme_override_font_sizes/font_size = 75
-text = "teste"
-
 [node name="opcoes" type="Button" parent="botoes" unique_id=1205810938]
 auto_translate_mode = 2
 visible = false
@@ -237,16 +224,6 @@ grow_vertical = 0
 text = "© Fluffy Studios 2025 - 2026"
 label_settings = SubResource("LabelSettings_hsu4v")
 
-[node name="UpdateLabel" type="Label" parent="." unique_id=1352334177]
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -163.0
-offset_bottom = 41.0
-grow_horizontal = 0
-label_settings = SubResource("LabelSettings_hsu4v")
-
 [node name="MenuMusics" type="Node" parent="." unique_id=1155545836]
 
 [node name="Menu1" type="AudioStreamPlayer2D" parent="MenuMusics" unique_id=1668054249]
@@ -319,7 +296,7 @@ link = "https://crowdin.com/project/fluffy-adventure"
 layout_mode = 2
 texture_normal = ExtResource("12_fv5wp")
 script = ExtResource("13_dxv5o")
-link = "https://www.youtube.com/@Fluffy-Inc-oficial"
+link = "https://www.youtube.com/@Fluffy-Studios-BR"
 
 [node name="WorldSelection" parent="." unique_id=250485982 instance=ExtResource("8_qygre")]
 visible = false
@@ -361,7 +338,6 @@ layout_mode = 1
 
 [connection signal="pressed" from="botoes/jogar" to="." method="_on_jogar_pressed"]
 [connection signal="pressed" from="botoes/continuar" to="botoes" method="_on_continuar_pressed"]
-[connection signal="pressed" from="botoes/final" to="botoes" method="_on_final_pressed"]
 [connection signal="pressed" from="botoes/opcoes" to="." method="_on_opcoes_pressed"]
 [connection signal="pressed" from="botoes/conquistas" to="." method="_on_conquistas_pressed"]
 [connection signal="pressed" from="botoes/sair" to="." method="_on_sair_pressed"]

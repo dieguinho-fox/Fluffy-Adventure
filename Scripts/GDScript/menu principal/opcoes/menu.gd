@@ -1,8 +1,6 @@
+
 extends Control
 
-@export var update_url: String = "https://raw.githubusercontent.com/dieguinho-fox/Fluffy-Adventure/refs/heads/main/latest_version.json"
-
-@onready var update_label: Label = $UpdateLabel
 @onready var flavor_label: Label = $FlavorLabel
 @onready var music_container: Node = $MenuMusics
 
@@ -75,7 +73,6 @@ var rgb_enabled: bool = false
 var rgb_speed: float = 1.5
 var last_flavor_text: String = ""
 
-
 # ============================================================
 # READY
 # ============================================================
@@ -89,9 +86,6 @@ func _ready() -> void:
 
 	setup_flavor_text()
 	sortear_musica_menu()
-
-	update_label.text = "🔄 Verificando atualizações..."
-	check_for_updates()
 
 
 # ============================================================
@@ -204,86 +198,6 @@ func _process(delta: float) -> void:
 
 
 # ============================================================
-# ATUALIZAÇÕES
-# ============================================================
-
-func check_for_updates() -> void:
-	var http: HTTPRequest = HTTPRequest.new()
-
-	add_child(http)
-
-	http.request_completed.connect(_on_request_completed)
-
-	var err: int = http.request(
-		update_url + "?t=" + str(Time.get_unix_time_from_system())
-	)
-
-	if err != OK:
-		show_error()
-
-
-func _on_request_completed(
-	result: int,
-	response_code: int,
-	_headers: PackedStringArray,
-	body: PackedByteArray
-) -> void:
-
-	if result != OK or response_code != 200:
-		show_error()
-		return
-
-	var json_string: String = body.get_string_from_utf8()
-
-	var json := JSON.new()
-
-	if json.parse(json_string) != OK:
-		show_error()
-		return
-
-	var data: Dictionary = json.data
-
-	# =========================
-	# DETECTA O CANAL
-	# =========================
-
-	var current_version: String = CURRENT_VERSION.strip_edges().to_lower()
-
-	var canal: String = "stable"
-
-	if current_version.ends_with("a"):
-		canal = "alpha"
-	elif current_version.ends_with("b"):
-		canal = "beta"
-
-	# =========================
-	# PEGA A VERSÃO MAIS NOVA
-	# =========================
-
-	var latest_version: String = current_version
-
-	if data.has(canal) and data[canal] != null:
-		latest_version = str(
-			data[canal].get("version", current_version)
-		)
-
-	latest_version = latest_version.strip_edges().to_lower()
-
-	# =========================
-	# COMPARAÇÃO
-	# =========================
-
-	if latest_version == current_version:
-		update_label.text = "✅ Jogo atualizado"
-	else:
-		update_label.text = "⬆️ Nova versão disponível: " + latest_version
-
-
-func show_error() -> void:
-	update_label.text = "❌ Erro ao verificar atualizações. Verifique sua internet."
-
-
-# ============================================================
 # BOTÕES
 # ============================================================
 
@@ -310,19 +224,11 @@ func _on_conquistas_pressed() -> void:
 # ============================================================
 
 func _iniciar_novo_jogo() -> void:
-	# =========================
-	# APAGA SAVES ANTIGOS
-	# =========================
-
 	if FileAccess.file_exists(VIDAS_SAVE_PATH):
 		DirAccess.remove_absolute(VIDAS_SAVE_PATH)
 
 	if FileAccess.file_exists(RUBIS_SAVE_PATH):
 		DirAccess.remove_absolute(RUBIS_SAVE_PATH)
-
-	# =========================
-	# CRIA NOVO SAVE
-	# =========================
 
 	var file: FileAccess = FileAccess.open(
 		VIDAS_SAVE_PATH,
@@ -353,10 +259,6 @@ func _on_suporte_pressed() -> void:
 
 
 func _enviar_suporte() -> void:
-	# ========================================================
-	# LÊ O LOG DO GODOT
-	# ========================================================
-
 	var log_text: String = "Log do Godot não encontrado."
 
 	if FileAccess.file_exists(LOG_PATH):
@@ -369,24 +271,12 @@ func _enviar_suporte() -> void:
 			log_text = log_file.get_as_text()
 			log_file.close()
 
-	# ========================================================
-	# SISTEMA OPERACIONAL
-	# ========================================================
-
 	var sistema_operacional: String = obter_sistema_operacional()
-
-	# ========================================================
-	# VERSÃO DA GODOT
-	# ========================================================
 
 	var versao_godot: String = Engine.get_version_info().get(
 		"string",
 		"Desconhecida"
 	)
-
-	# ========================================================
-	# CONTAGEM DE ERROS E AVISOS
-	# ========================================================
 
 	var quantidade_erros: int = contar_ocorrencias(
 		log_text,
@@ -398,15 +288,7 @@ func _enviar_suporte() -> void:
 		"WARNING:"
 	)
 
-	# ========================================================
-	# CONFIGURAÇÕES
-	# ========================================================
-
 	var configuracoes: String = obter_configuracoes_jogo()
-
-	# ========================================================
-	# MONTA CABEÇALHO
-	# ========================================================
 
 	var cabecalho: String = ""
 
@@ -430,19 +312,7 @@ func _enviar_suporte() -> void:
 	cabecalho += "LOG DO GODOT\n"
 	cabecalho += "========================================\n\n"
 
-	# ========================================================
-	# MONTA LOG COMPLETO
-	# ========================================================
-
 	var log_completo: String = cabecalho + log_text
-
-	# ========================================================
-	# LIMITE DO TEXTO COPIADO
-	#
-	# IMPORTANTE:
-	# O CABEÇALHO NUNCA É CORTADO.
-	# Apenas o log antigo é reduzido.
-	# ========================================================
 
 	const LIMITE_CLIPBOARD: int = 2000
 
@@ -466,20 +336,9 @@ func _enviar_suporte() -> void:
 				)
 			)
 
-		log_completo = (
-			cabecalho
-			+ log_reduzido
-		)
-
-	# ========================================================
-	# COPIA PARA ÁREA DE TRANSFERÊNCIA
-	# ========================================================
+		log_completo = cabecalho + log_reduzido
 
 	DisplayServer.clipboard_set(log_completo)
-
-	# ========================================================
-	# EMAIL
-	# ========================================================
 
 	var email: String = "dieguinhofoxoficial@gmail.com"
 
@@ -543,16 +402,11 @@ func _enviar_suporte() -> void:
 func obter_sistema_operacional() -> String:
 	var nome: String = OS.get_name()
 
-	# ========================================================
-	# WINDOWS
-	# ========================================================
-
 	if nome == "Windows":
 		var versao: String = OS.get_version()
 		var build: String = obter_build_windows(versao)
 
 		var windows_map: Dictionary = {
-			# Windows 11
 			"26300": "11, 26H2",
 			"28000": "11, 26H1",
 			"26200": "11, 25H2",
@@ -561,7 +415,6 @@ func obter_sistema_operacional() -> String:
 			"22621": "11, 22H2, Sun Valley 2",
 			"22000": "11, 21H2, Sun Valley",
 
-			# Windows 10
 			"19045": "10, 22H2",
 			"19044": "10, 21H2",
 			"19043": "10, 21H1",
@@ -577,21 +430,17 @@ func obter_sistema_operacional() -> String:
 			"10586": "10, 1511, Threshold 2",
 			"10240": "10, 1507, Threshold",
 
-			# Windows 8.x
 			"9600": "8.1, Blue",
 			"9200": "8",
 
-			# Windows 7
 			"7601": "7 SP1",
 			"7600": "7 RTM",
 
-			# Windows Vista
 			"6003": "Vista SP2",
 			"6002": "Vista SP2",
 			"6001": "Vista SP1",
 			"6000": "Vista RTM, Longhorn",
 
-			# Windows XP
 			"3790": "XP Professional x64 / Server 2003 SP2",
 			"2600": "XP"
 		}
@@ -612,10 +461,6 @@ func obter_sistema_operacional() -> String:
 			+ versao
 			+ ")"
 		)
-
-	# ========================================================
-	# ANDROID
-	# ========================================================
 
 	if nome == "Android":
 		var sdk: int = obter_android_sdk()
@@ -650,10 +495,6 @@ func obter_sistema_operacional() -> String:
 			+ ")"
 		)
 
-	# ========================================================
-	# OUTROS SISTEMAS
-	# ========================================================
-
 	return (
 		nome
 		+ " (versão "
@@ -682,10 +523,6 @@ func obter_build_windows(versao: String) -> String:
 func obter_android_sdk() -> int:
 	if OS.get_name() != "Android":
 		return 0
-
-	# ========================================================
-	# Tenta obter diretamente através do Android
-	# ========================================================
 
 	var sdk: int = 0
 
@@ -733,10 +570,7 @@ func contar_ocorrencias(
 
 		contador += 1
 
-		posicao = (
-			encontrado
-			+ termo.length()
-		)
+		posicao = encontrado + termo.length()
 
 	return contador
 
@@ -751,9 +585,7 @@ func obter_configuracoes_jogo() -> String:
 
 	var config := ConfigFile.new()
 
-	var erro: Error = config.load(
-		CONFIG_PATH
-	)
+	var erro: Error = config.load(CONFIG_PATH)
 
 	if erro != OK:
 		return (
@@ -765,9 +597,7 @@ func obter_configuracoes_jogo() -> String:
 
 	var resultado: String = ""
 
-	var secoes: PackedStringArray = (
-		config.get_sections()
-	)
+	var secoes: PackedStringArray = config.get_sections()
 
 	if secoes.is_empty():
 		return (
@@ -776,15 +606,9 @@ func obter_configuracoes_jogo() -> String:
 		)
 
 	for secao: String in secoes:
-		resultado += (
-			"["
-			+ secao
-			+ "]\n"
-		)
+		resultado += "[" + secao + "]\n"
 
-		var chaves: Array = (
-			config.get_section_keys(secao)
-		)
+		var chaves: Array = config.get_section_keys(secao)
 
 		for chave: String in chaves:
 			var valor: Variant = config.get_value(
@@ -792,12 +616,7 @@ func obter_configuracoes_jogo() -> String:
 				chave
 			)
 
-			resultado += (
-				chave
-				+ " = "
-				+ str(valor)
-				+ "\n"
-			)
+			resultado += chave + " = " + str(valor) + "\n"
 
 		resultado += "\n"
 

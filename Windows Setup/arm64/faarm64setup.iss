@@ -1,5 +1,10 @@
+﻿
+; ======================================================
+; Fluffy Adventure - Instalador oficial ARM64
+; ======================================================
+
 #define MyAppName "Fluffy Adventure"
-#define MyAppVersion "1.2.10a"
+#define MyAppVersion "1.1.1"
 #define MyAppPublisher "Fluffy Studios"
 #define MyAppExeName "Fluffy Adventure.exe"
 
@@ -9,21 +14,25 @@ AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
 UninstallDisplayName={#MyAppName}
+PrivilegesRequired=admin
 
 DefaultDirName={autopf}\{#MyAppName}
-DefaultGroupName={#MyAppName}
+DefaultGroupName=Fluffy Studios
 
 UninstallDisplayIcon={app}\{#MyAppExeName}
 
 SetupIconFile=C:\Users\diego\Documents\Fluffy-Adventure-main\Logos\Aplicativo\icon.ico
-LicenseFile=C:\Users\diego\Documents\Fluffy-Adventure-main\LICENSE.txt
+LicenseFile=C:\Users\diego\Documents\Fluffy-Adventure-main\LICENSE
 
 OutputDir=output
 OutputBaseFilename=FluffyAdventure_Setup_ARM64_{#MyAppVersion}
 
 Compression=lzma
 SolidCompression=yes
-WizardStyle=modern
+
+; Aparência moderna com tema claro/escuro automático
+WizardStyle=modern dynamic
+
 DisableProgramGroupPage=yes
 
 UsePreviousAppDir=yes
@@ -44,104 +53,59 @@ Name: "french"; MessagesFile: "compiler:Languages\French.isl"
 Name: "japanese"; MessagesFile: "compiler:Languages\Japanese.isl"
 
 [Tasks]
+
+; ÍCONE NA ÁREA DE TRABALHO
 Name: "desktopicon"; \
     Description: "{cm:CreateDesktopIcon}"; \
-    GroupDescription: "{cm:AdditionalIcons}"; \
+    GroupDescription: "Atalhos:"; \
     Flags: unchecked
 
-Name: "install_console"; \
-    Description: "Install console (Required for mod creators)"; \
-    GroupDescription: "Optional components:"; \
-    Flags: unchecked
+; PASTA FLUFFY STUDIOS NO MENU INICIAR
+Name: "startmenu"; \
+    Description: "Criar pasta Fluffy Studios no Menu Iniciar"; \
+    GroupDescription: "Atalhos:"; \
+    Flags: checkedonce
+
+; ======================================================
+; ARQUIVOS
+; ======================================================
 
 [Files]
 
-; Executável principal ARM64
+; EXECUTÁVEL PRINCIPAL ARM64
 Source: "C:\Users\diego\Documents\Fluffy-Adventure-main\Executaveis\Windows\arm64\Fluffy Adventure.exe"; \
     DestDir: "{app}"; \
     Flags: ignoreversion overwritereadonly
 
-; Dados do jogo ARM64
-Source: "C:\Users\diego\Documents\Fluffy-Adventure-main\Executaveis\Windows\arm64\data_Fluffy Adventure (Copy)_windows_arm64\*"; \
-    DestDir: "{app}\data_Fluffy Adventure (Copy)_windows_arm64"; \
-    Flags: recursesubdirs createallsubdirs ignoreversion overwritereadonly
-
-; Ícone
+; ÍCONE
 Source: "C:\Users\diego\Documents\Fluffy-Adventure-main\Logos\Aplicativo\icon.ico"; \
     DestDir: "{app}\assets"; \
     Flags: ignoreversion overwritereadonly
 
-; DLLs Lua GDExtension ARM64
-Source: "C:\Users\diego\Documents\Fluffy-Adventure-main\Executaveis\Windows\arm64\libluagdextension.windows.template_release.arm64.dll"; \
-    DestDir: "{app}"; \
-    Flags: ignoreversion overwritereadonly
-
-; Pasta mods
-Source: "C:\Users\diego\Documents\Fluffy-Adventure-main\Executaveis\Windows\arm64\mods\*"; \
-    DestDir: "{app}\mods"; \
-    Flags: recursesubdirs createallsubdirs ignoreversion overwritereadonly
-
-; Console opcional ARM64
-Source: "C:\Users\diego\Documents\Fluffy-Adventure-main\Executaveis\Windows\arm64\Fluffy Adventure.console.exe"; \
-    DestDir: "{app}"; \
-    Flags: ignoreversion overwritereadonly; \
-    Tasks: install_console
+; ======================================================
+; ATALHOS
+; ======================================================
 
 [Icons]
 
+; MENU INICIAR
 Name: "{group}\{#MyAppName}"; \
     Filename: "{app}\{#MyAppExeName}"; \
-    IconFilename: "{app}\assets\icon.ico"
+    IconFilename: "{app}\assets\icon.ico"; \
+    Tasks: startmenu
 
+; ÁREA DE TRABALHO
 Name: "{autodesktop}\{#MyAppName}"; \
     Filename: "{app}\{#MyAppExeName}"; \
     IconFilename: "{app}\assets\icon.ico"; \
     Tasks: desktopicon
 
+; ======================================================
+; EXECUTAR AO FINAL
+; ======================================================
+
 [Run]
+
 Filename: "{app}\{#MyAppExeName}"; \
     Description: "{cm:LaunchProgram,{#MyAppName}}"; \
     Flags: nowait postinstall skipifsilent
-
-[Code]
-
-function IsVCRuntimeInstalled(const RegPath: string): Boolean;
-var
-  Installed: Cardinal;
-begin
-  Result :=
-    RegQueryDWordValue(
-      HKLM,
-      RegPath,
-      'Installed',
-      Installed
-    ) and (Installed = 1);
-end;
-
-function IsAnyVCRedistInstalled: Boolean;
-begin
-  Result :=
-    IsVCRuntimeInstalled('SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\arm64')
-    or
-    IsVCRuntimeInstalled('SOFTWARE\Microsoft\DevDiv\VC\Servicing\14.0\RuntimeMinimum')
-    or
-    IsVCRuntimeInstalled('SOFTWARE\Microsoft\DevDiv\VC\Servicing\14.0\RuntimeAdditional');
-end;
-
-function PrepareToInstall(var NeedsRestart: Boolean): String;
-begin
-  if not IsAnyVCRedistInstalled then
-  begin
-    MsgBox(
-      'No compatible Visual C++ Redistributable ARM64 was found.'#13#13 +
-      'Please install:'#13 +
-      '• Visual C++ v14 (2017–2026) – ARM64'#13#13 +
-      'Then run the installer again.',
-      mbCriticalError,
-      MB_OK
-    );
-    Result := 'Missing Visual C++ dependency';
-  end
-  else
-    Result := '';
-end;

@@ -4,7 +4,7 @@ extends Node
 @export_group("Configurações de atualização")
 @export var popup_name: String = "PopUp"
 
-const CURRENT_VERSION: String = "1.0.0"
+const CURRENT_VERSION: String = "1.1.1"
 const RELEASE_CHANNEL: String = "stable"
 
 const MENU_SCENE_PATH: String = "res://cenas/menu.tscn"

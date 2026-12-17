@@ -19,7 +19,7 @@ body:
       description: Qual versão você está utilizando?
       multiple: false
       options:
-        - 1.1.0
+        - 1.1.1
         - Versão futura
     validations:
       required: true
