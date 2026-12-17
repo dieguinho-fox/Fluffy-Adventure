@@ -334,6 +334,7 @@ texture_focused = ExtResource("25_dr0ct")
 script = ExtResource("22_kgems")
 
 [node name="PopUp" parent="." unique_id=709389156 groups=["Configurações de atualização"] instance=ExtResource("27_5ov2j")]
+visible = false
 layout_mode = 1
 
 [connection signal="pressed" from="botoes/jogar" to="." method="_on_jogar_pressed"]

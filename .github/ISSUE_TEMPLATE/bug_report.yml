@@ -20,6 +20,7 @@ body:
       multiple: false
       options:
         - 1.1.1
+        - 1.1.2
         - Versão futura
     validations:
       required: true

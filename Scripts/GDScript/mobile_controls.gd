@@ -52,13 +52,6 @@ func atualizar_controles() -> void:
 
 	visible = Globals.controles_enabled
 
-	# Estes botões não serão utilizados nesta versão.
-	if is_instance_valid(jump_button):
-		jump_button.hide()
-
-	if is_instance_valid(dash_button):
-		dash_button.hide()
-
 	# O botão de pausa segue as regras do próprio jogador.
 	if is_instance_valid(pause_button):
 		pause_button.visible = (

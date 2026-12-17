@@ -1686,6 +1686,7 @@ offset_left = 383.25
 offset_top = 234.0
 offset_right = 1536.25
 offset_bottom = 805.0
+focus_mode = 2
 theme_override_colors/default_color = Color(0, 0, 0, 1)
 theme_override_colors/font_outline_color = Color(0, 0.5372549, 1, 1)
 theme_override_fonts/normal_font = ExtResource("2_rgggk")

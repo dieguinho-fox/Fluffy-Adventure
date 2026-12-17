@@ -1,5 +1,5 @@
 [![License](https://img.shields.io/badge/Licença-CC0-blue.svg)](https://github.com/dieguinho-fox/Fluffy-Adventure/blob/main/LICENSE)
-[![Download](https://img.shields.io/badge/Download-1.1.1-lime)](https://fluffy-adventure.kesug.com/)
+[![Download](https://img.shields.io/badge/Download-1.1.2-lime)](https://fluffy-adventure.kesug.com/)
 [![Crowdin](https://badges.crowdin.net/fluffy-adventure/localized.svg)](https://crowdin.com/project/fluffy-adventure)
 [![Website](https://img.shields.io/badge/Site-Oficial-blue)](https://fluffy-adventure.kesug.com)
 
